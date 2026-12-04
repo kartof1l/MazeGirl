@@ -325,7 +325,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a
 var rng=mulberry(Date.now()&0xffffffff);
 
 /* ---------- sound ---------- */
-var S={on:true,lvl:.85,pool:{},ok:{},amb:null,
+var S={on:true,lvl:.85,pool:{},ok:{},amb:null,voiceLock:false,
 keys:[["step",["step.wav","step.mp3"]],["bump",["bump.wav"]],["click",["click.wav"]],
 ["growl",["growl.wav","growl.mp3"]],["bark",["bark.wav"]],["scare",["scare.wav"]],
 ["run",["run.wav"]],["safe",["safe.wav"]],["portal",["portal.wav"]],
@@ -345,6 +345,12 @@ try:function(k,i){var s=this;if(i>=k[1].length)return;
 play:function(k,v){if(!this.on)return;var a=this.pool[k];if(!a)return;
   try{var c=a.cloneNode(true);c.volume=cl(this.lvl*(v==null?1:v),0,1);
     var p=c.play();if(p&&p.catch)p.catch(function(){});}catch(e){}},
+playVoice:function(k,v){if(!this.on||this.voiceLock)return;var a=this.pool[k];if(!a)return;
+  this.voiceLock=true;var self=this;
+  try{var c=a.cloneNode(true);c.volume=cl(this.lvl*(v==null?1:v),0,1);
+    c.onended=function(){self.voiceLock=false;};
+    c.onerror=function(){self.voiceLock=false;};
+    var p=c.play();if(p&&p.catch)p.catch(function(){self.voiceLock=false;});}catch(e){this.voiceLock=false;}},
 startAmb:function(){if(!this.amb)return;try{this.amb.currentTime=0;var p=this.amb.play();
   if(p&&p.catch)p.catch(function(){});}catch(e){}this.applyVol();},
 applyVol:function(){var v=this.on?this.lvl:0;
@@ -669,8 +675,8 @@ function setHeard(txt,final){
   if(pushed){var sum=[];for(var q2=0;q2<r.cmds.length;q2++){var o2=r.cmds[q2];
     sum.push((o2.n>1?o2.n+"\u00d7 ":"")+(o2.wall?"\u0434\u043e \u043a\u043e\u043d\u0446\u0430 ":"")+CMDNAME[o2.c]);}
     $("hCmd").textContent=L.cmd+sum.join(", ");}
-  if(r.praise){if(!S.play("praise",1))S.play("safe",.9);heartsBurst();}
-  if(pushed)setTimeout(function(){if(!S.play("understand",1))S.play("safe",.5);},140);
+  if(r.praise){S.playVoice("praise",1);heartsBurst();}
+  if(pushed)setTimeout(function(){if(Math.random()<.2){S.playVoice("thanks",1);}else{S.playVoice("understand",1);}},140);
 }
 var NUMW={};
 NUMW["\u043e\u0434\u0438\u043d"]=1;NUMW["\u043e\u0434\u043d\u0430"]=1;NUMW["\u043e\u0434\u043d\u043e"]=1;
