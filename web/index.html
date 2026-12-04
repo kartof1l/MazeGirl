@@ -336,7 +336,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a
 var rng=mulberry(Date.now()&0xffffffff);
 
 /* ---------- sound ---------- */
-var S={on:true,lvl:.85,pool:{},ok:{},amb:null,voiceLock:false,
+var S={on:true,lvl:.85,pool:{},ok:{},amb:null,soundLock:false,voiceLock:false,
 keys:[["step",["step.wav","step.mp3"]],["bump",["bump.wav"]],["click",["click.wav"]],
 ["growl",["growl.wav","growl.mp3"]],["bark",["bark.wav"]],["scare",["scare.wav"]],
 ["run",["run.wav"]],["safe",["safe.wav"]],["portal",["portal.wav"]],
@@ -353,9 +353,13 @@ try:function(k,i){var s=this;if(i>=k[1].length)return;
   a.addEventListener("loadeddata",function(){if(s.pool[k[0]])return;s.pool[k[0]]=a;s.ok[k[0]]=1;});
   a.addEventListener("error",function(){s.try(k,i+1);});
   a.src="assets/"+k[1][i];try{a.load();}catch(e){}},
-play:function(k,v){if(!this.on)return;var a=this.pool[k];if(!a)return;
+play:function(k,v){if(!this.on||this.soundLock)return;var a=this.pool[k];if(!a)return;
+  this.soundLock=true;var self=this;
   try{var c=a.cloneNode(true);c.volume=cl(this.lvl*(v==null?1:v),0,1);
-    var p=c.play();if(p&&p.catch)p.catch(function(){});}catch(e){}},
+    c.onended=function(){self.soundLock=false;};
+    c.onerror=function(){self.soundLock=false;};
+    setTimeout(function(){self.soundLock=false;},800);
+    var p=c.play();if(p&&p.catch)p.catch(function(){self.soundLock=false;});}catch(e){this.soundLock=false;}},
 playVoice:function(k,v){if(!this.on||this.voiceLock)return;var a=this.pool[k];if(!a)return;
   this.voiceLock=true;var self=this;
   try{var c=a.cloneNode(true);c.volume=cl(this.lvl*(v==null?1:v),0,1);
@@ -488,12 +492,12 @@ function exec(cmd,src){
   if(G.phase!=="play")return;
   if(cmd==="run"){if(G.mode==="scare"){doRun(false);}return;}
   flash(cmd);G.walkDir=null;
-  if(G.cmdQueue.length<14)G.cmdQueue.push({c:cmd,wall:false});
+  if(G.cmdQueue.length<8)G.cmdQueue.push({c:cmd,wall:false});
 }
 function execWall(cmd){
   if(G.phase!=="play")return;
   flash(cmd);G.walkDir=null;
-  if(G.cmdQueue.length<14)G.cmdQueue.push({c:cmd,wall:true});
+  if(G.cmdQueue.length<8)G.cmdQueue.push({c:cmd,wall:true});
 }
 function pumpQueue(){
   if(G.phase!=="play"||G.mode!=="play"||G.girl.mv)return;
