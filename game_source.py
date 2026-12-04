@@ -5,7 +5,7 @@ HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Maze Girl</title>
+<title>MazeGirl</title>
 <script>
 (function(){
   var P=8786,H=location.hostname||"127.0.0.1";
@@ -140,7 +140,6 @@ animation:pp .5s backwards}
 .pnl::-webkit-scrollbar{width:9px}
 .pnl::-webkit-scrollbar-track{background:#071c1a;border-radius:9px}
 .pnl::-webkit-scrollbar-thumb{border-radius:9px;border:2px solid #071c1a;background:linear-gradient(180deg,var(--mint),var(--berry))}
-.pnl::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--amber))}
 .pnl{scrollbar-width:thin;scrollbar-color:var(--mint) #071c1a}
 @media (max-width:860px){
 .hear{width:100%;order:3}.pad{grid-template-columns:repeat(3,1fr);order:1;min-width:0;width:100%}
@@ -307,7 +306,7 @@ loseTitle:"\u0412\u043e\u043b\u043a\u0438 \u043d\u0430\u043f\u0443\u0433\u0430\u
 loseLead:"\u0414\u0435\u0432\u043e\u0447\u043a\u0430 \u0438\u0441\u043f\u0443\u0433\u0430\u043b\u0430\u0441\u044c \u0438 \u0443\u0431\u0435\u0436\u0430\u043b\u0430 \u0438\u0437 \u043b\u0430\u0431\u0438\u0440\u0438\u043d\u0442\u0430. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0435\u043c \u0435\u0449\u0451 \u0440\u0430\u0437 \u2014 \u043b\u0430\u0431\u0438\u0440\u0438\u043d\u0442 \u0431\u0443\u0434\u0435\u0442 \u043d\u043e\u0432\u044b\u0439!",
 retry:"\u041f\u043e\u043f\u0440\u043e\u0431\u043e\u0432\u0430\u0442\u044c \u0441\u043d\u043e\u0432\u0430",
 wall:"\u0422\u0430\u043c \u043a\u0443\u0441\u0442!",
-escaped:"\u0423\u0431\u0435\u0436\u0430\u043b\u0430! \u0412\u043e\u043b\u043a\u0438 \u0443\u0441\u043d\u0443\u043b\u0438",
+escaped:"\u0423\u0431\u0435\u0436\u0430\u043b\u0430! \u0412\u043e\u043b\u043a\u0438 \u0437\u0430\u0441\u043d\u0443\u043b\u0438",
 tooLate:"\u041e\u0439! \u041d\u0430\u0434\u043e \u0431\u044b\u043b\u043e \u0441\u043a\u0430\u0437\u0430\u0442\u044c \u00ab\u0411\u0435\u0433\u0438!\u00bb",
 start:"\u041f\u043e\u043c\u043e\u0433\u0438 \u043c\u043d\u0435 \u0432\u044b\u0439\u0442\u0438!",
 fresh:"\u041d\u043e\u0432\u044b\u0439 \u043b\u0430\u0431\u0438\u0440\u0438\u043d\u0442 \u0433\u043e\u0442\u043e\u0432",
@@ -318,11 +317,12 @@ var CMDNAME={left:L.left,right:L.right,up:L.up,down:L.down,back:L.back,fwd:L.fwd
 function $(i){return document.getElementById(i);}
 function cl(v,a,b){return v<a?a:v>b?b:v;}
 function lp(a,b,t){return a+(b-a)*t;}
+function rn(a,b){return a+Math.random()*(b-a);}
+function rr(a,b){return rn(a,b);}
+function ri(a,b){return Math.floor(rn(a,b+1));}
 var TAU=Math.PI*2;
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 var rng=mulberry(Date.now()&0xffffffff);
-function rr(a,b){return a+rng()*(b-a);}
-function ri(a,b){return Math.floor(rr(a,b+1));}
 
 /* ---------- sound ---------- */
 var S={on:true,lvl:.85,pool:{},ok:{},amb:null,
@@ -334,7 +334,8 @@ keys:[["step",["step.wav","step.mp3"]],["bump",["bump.wav"]],["click",["click.wa
 ["understand",["understand.mp3","understand.wav"]],["thanks",["thanks.mp3","thanks.wav"]]],
 load:function(){var s=this;this.keys.forEach(function(k){s.try(k,0);});
   var a=new Audio("assets/ambience.wav");a.loop=true;a.preload="auto";a.volume=0;
-  a.addEventListener("loadeddata",function(){s.amb=a;s.applyVol();if(s.on){var q=a.play();if(q&&q.catch)q.catch(function(){});}});
+  a.addEventListener("loadeddata",function(){s.amb=a;s.applyVol();
+    if(s.on){var q=a.play();if(q&&q.catch)q.catch(function(){});}});
   try{a.load();}catch(e){}},
 try:function(k,i){var s=this;if(i>=k[1].length)return;
   var a=new Audio();a.preload="auto";a.volume=s.on?s.lvl:0;
@@ -352,9 +353,9 @@ applyVol:function(){var v=this.on?this.lvl:0;
 
 /* ---------- maze ---------- */
 var DX=[0,1,0,-1],DY=[-1,0,1,0];
-var LV=[{c:9,r:11,w:2,t:7.5},{c:11,r:13,w:2,t:7},{c:13,r:15,w:3,t:6.5},{c:15,r:17,w:4,t:6},{c:17,r:19,w:5,t:5.5}];
+var LV=[{c:9,r:11,w:2,t:4.0},{c:11,r:13,w:2,t:3.8},{c:13,r:15,w:3,t:3.5},{c:15,r:17,w:4,t:3.2},{c:17,r:19,w:5,t:3.0}];
 var DIFF={easy:{w:-1,t:1.5,sc:.92},normal:{w:0,t:1,sc:1},brave:{w:1,t:.72,sc:1.06}};
-var G={cmdQueue:[],walkDir:null,phase:"start",diff:"normal",level:0,steps:0,total:0,hearts:3,brave:0,
+var G={phase:"start",diff:"normal",level:0,steps:0,total:0,hearts:3,brave:0,
 t0:0,elapsed:0,cols:0,rows:0,cells:[],cs:40,ox:0,oy:0,
 entry:{x:0,y:0},exit:{x:0,y:0},dens:[],terr:{},deco:[],
 girl:{x:0,y:0,px:0,py:0,dir:0,mv:null,scared:0,runT:0,sad:0},
@@ -426,9 +427,9 @@ function genMaze(){
   G.girl.x=G.entry.x;G.girl.y=G.entry.y;G.girl.dir=0;G.girl.mv=null;
   G.girl.scared=0;G.girl.runT=0;G.girl.sad=0;
   G.hist=[];G.lastDir=0;G.mode="play";G.den=null;G.path=[];G.wolves=[];
-  G.cmdQueue.length=0;G.walkDir=null;
   G.steps=0;G.hearts=3;G.scareMax=cfg.t*df.t;G.scareT=0;
   G.parts.length=0;G.winT=0;G.shake=0;
+  G.cmdQueue.length=0;G.walkDir=null;
   layout();placeWolves(true);
   G.girl.px=cellX(G.girl.x);G.girl.py=cellY(G.girl.y);
   G.t0=performance.now();G.elapsed=0;
@@ -464,18 +465,17 @@ function resize(){
 function seedPollen(){G.pollen.length=0;
   for(var i=0;i<46;i++)G.pollen.push({x:rng()*W,y:rng()*H,r:rr(.7,2.4),v:rr(6,20),sw:rr(0,TAU),a:rr(.18,.6)});}
 
-/* ---------- movement ---------- */
+/* ---------- movement + queue ---------- */
 var DIRI={up:0,right:1,down:2,left:3};
 function exec(cmd,src){
   if(G.phase!=="play")return;
-  var now=performance.now();
-  if(cmd==="run"){if(G.mode==="scare"&&now-G.cmdAt>200){G.cmdAt=now;doRun(false);}return;}
-  G.walkDir=null;flash(cmd);
+  if(cmd==="run"){if(G.mode==="scare"){doRun(false);}return;}
+  flash(cmd);G.walkDir=null;
   if(G.cmdQueue.length<14)G.cmdQueue.push({c:cmd,wall:false});
 }
 function execWall(cmd){
   if(G.phase!=="play")return;
-  G.walkDir=null;flash(cmd);
+  flash(cmd);G.walkDir=null;
   if(G.cmdQueue.length<14)G.cmdQueue.push({c:cmd,wall:true});
 }
 function pumpQueue(){
@@ -499,7 +499,7 @@ function flash(cmd){
 }
 function step(d,o){
   o=o||{};
-  if(d==null)return false;
+  if(d==null||d===undefined)return false;
   var x=G.girl.x,y=G.girl.y;
   if(!inb(x+DX[d],y+DY[d])||wall(x,y,d)){
     G.girl.dir=d;G.shake=Math.max(G.shake,3);S.play("bump",.6);
@@ -522,26 +522,12 @@ function goBack(){
   if(d<0){G.hist.pop();return;}
   step(d,{back:true});
 }
-var DIRI={up:0,right:1,down:2,left:3};
-function pumpQueue(){
-  if(!G.cmdQueue.length||G.girl.mv)return;
-  var top=G.cmdQueue[0];
-  var d=(top.c==="fwd"?G.lastDir:(DIRI[top.c]!=null?DIRI[top.c]:G.lastDir));
-  if(top.wall){
-    if(step(d,{silent:true})){/* next frame pumpQueue again */}
-    else G.cmdQueue.shift();
-    return;
-  }
-  var ok=step(d);
-  if(!ok){G.cmdQueue.shift();return;}
-  top.n--; if(top.n<=0)G.cmdQueue.shift();
-}
 function arrive(){
   var mv=G.girl.mv;G.girl.mv=null;
   var ox=G.girl.x,oy=G.girl.y;
   G.girl.x=mv.nx;G.girl.y=mv.ny;
   G.girl.px=cellX(mv.nx);G.girl.py=cellY(mv.ny);
-  if(mv.back){if(G.hist.length)G.hist.pop(); pumpQueue();}
+  if(mv.back){if(G.hist.length)G.hist.pop();}
   else G.hist.push({x:ox,y:oy});
   G.steps++;G.total++;syncHud();
   if(G.mode==="run"){
@@ -586,15 +572,16 @@ function nextPathCell(){
     vx:rr(-50,50),vy:rr(-30,6),life:.4,max:.4,r:rr(2,4.5)});
 }
 function finishEscape(){
+  if(G.mode!=="run")return;
   var den=G.den;
   if(den){den.coolUntil=performance.now()+rn(10000,15000);}
-  G.den=null;G.wolves=[];G.mode="play";G.girl.runT=0;
-  var pen=G.pathPenalty;G.pathPenalty=false;
+  G.den=null;G.wolves=[];G.mode="play";G.girl.runT=0;G.girl.sad=0;
+  var pen=G.pathPenalty;G.pathPenalty=false;G.path.length=0;
   if(!pen){G.brave++;S.play("safe",.9);toast(L.escaped,false);
     for(var i=0;i<18;i++)G.parts.push({t:"heart",x:G.girl.px,y:G.girl.py,
       vx:rr(-60,60),vy:rr(-120,-40),life:1.1,max:1.1,r:rr(4,8)});
   }else{toast(L.tooLate,true);}
-  G.girl.sad=0;syncHud();
+  syncHud();
 }
 function scareTimeout(){
   G.hearts--;syncHud();
@@ -603,9 +590,7 @@ function scareTimeout(){
 }
 function levelWin(){
   G.phase="win";G.winT=0;G.shake=8;
-  S.play("portal",.9);
-  if(!S.play("praise",.9))S.play("win",.9);
-  S.play("win",.75);
+  S.play("portal",.9);S.play("win",.75);
   for(var i=0;i<120;i++)G.parts.push({t:"conf",x:cellX(G.exit.x),y:cellY(G.exit.y),
     vx:rr(-260,260),vy:rr(-340,-60),life:rr(1.1,2.2),max:2.2,r:rr(2.5,6),
     c:["#ffd94a","#ff4fa3","#4bf2a1","#46d8ff","#ffb020"][ri(0,4)],rot:rng()*TAU,vr:rr(-8,8)});
@@ -620,7 +605,7 @@ function levelWin(){
   setTimeout(function(){$("winVeil").classList.add("show");},780);
 }
 function finale(){
-  G.phase="end";
+  G.phase="end";S.play("win",1);
   $("eSteps").textContent=G.total;$("eTime").textContent=fmt(G.elapsedAll||G.elapsed);
   $("eBrave").textContent=G.brave;
   var m=$("endMed");m.innerHTML="";
@@ -649,7 +634,7 @@ function vConnect(){
   return new Promise(function(res){
     if(V.ws&&V.ready){res(true);return;}
     try{
-      var ws=new WebSocket("ws://localhost:8786/");V.ws=ws;ws.binaryType="arraybuffer";var done=false;
+      var ws=new WebSocket("ws://127.0.0.1:8786/");V.ws=ws;ws.binaryType="arraybuffer";var done=false;
       function fin(v){if(done)return;done=true;res(v);}
       ws.onmessage=function(ev){var d;try{d=JSON.parse(ev.data);}catch(e){return;}
         if(d.status==="no_model"){V.noModel=true;V.ready=false;fin(false);return;}
@@ -684,7 +669,7 @@ function setHeard(txt,final){
   if(pushed){var sum=[];for(var q2=0;q2<r.cmds.length;q2++){var o2=r.cmds[q2];
     sum.push((o2.n>1?o2.n+"\u00d7 ":"")+(o2.wall?"\u0434\u043e \u043a\u043e\u043d\u0446\u0430 ":"")+CMDNAME[o2.c]);}
     $("hCmd").textContent=L.cmd+sum.join(", ");}
-  if(r.praise){if(!S.play("thanks",1))S.play("praise",.8);heartsBurst();}
+  if(r.praise){if(!S.play("praise",1))S.play("safe",.9);heartsBurst();}
   if(pushed)setTimeout(function(){if(!S.play("understand",1))S.play("safe",.5);},140);
 }
 var NUMW={};
@@ -1093,7 +1078,7 @@ function render(t){
   ctx.setTransform(DPR,0,0,DPR,0,0);
 }
 
-/* ---------- loop ---------- */
+/* ---------- loop (crash-proof) ---------- */
 var last=performance.now(),started=false;
 function update(dt,t){
   if(G.phase==="play"||G.phase==="win"){
@@ -1104,16 +1089,12 @@ function update(dt,t){
   var g=G.girl;
   if(g.mv){
     g.mv.t+=dt;
+    if(g.mv.t>1.2)g.mv.t=g.mv.dur;
     var k=cl(g.mv.t/g.mv.dur,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     g.px=lp(g.mv.fx,g.mv.tx,e);g.py=lp(g.mv.fy,g.mv.ty,e);
     if(k>=1)arrive();
   }
   if(G.mode==="run"&&!G.girl.mv&&!G.path.length)finishEscape();
-  if(G.girl.mv&&G.girl.mv.t>1.2)G.girl.mv.t=G.girl.mv.dur;
-  if(!G.girl.mv&&G.phase==="play"&&G.mode==="play"){
-    if(G.walkDir!=null){if(!step(G.walkDir,{silent:true}))G.walkDir=null;}
-    else pumpQueue();
-  }
   if(G.mode==="scare"){
     G.scareT-=dt;
     var f=cl(G.scareT/G.scareMax,0,1);
@@ -1123,7 +1104,7 @@ function update(dt,t){
     if(Math.random()<dt*3)S.play("growl",.35);
   }
   for(var i=0;i<G.dens.length;i++){
-    var d=G.dens[i],hunting=!d.cleared&&G.den===d&&(G.mode==="scare"||G.mode==="run");
+    var d=G.dens[i],hunting=(performance.now()>d.coolUntil)&&G.den===d&&(G.mode==="scare"||G.mode==="run");
     for(var j=0;j<d.wolves.length;j++){
       var w=d.wolves[j],tx,ty;
       if(hunting){
@@ -1138,6 +1119,10 @@ function update(dt,t){
       var sp=hunting?(G.mode==="run"?9:4):3.2;
       w.px=lp(w.px,tx,cl(dt*sp,0,1));w.py=lp(w.py,ty,cl(dt*sp,0,1));
     }
+  }
+  if(!G.girl.mv&&G.phase==="play"&&G.mode==="play"){
+    if(G.walkDir!=null){if(!step(G.walkDir,{silent:true}))G.walkDir=null;}
+    else pumpQueue();
   }
   for(var i2=G.parts.length-1;i2>=0;i2--){
     var p=G.parts[i2];p.life-=dt;
@@ -1156,9 +1141,11 @@ function update(dt,t){
     if(Math.random()<dt*8)G.parts.push({t:"conf",x:Math.random()*W,y:-10,vx:rr(-30,30),vy:rr(40,120),
       life:rr(1.4,2.4),max:2.4,r:rr(2.5,6),c:["#ffd94a","#ff4fa3","#4bf2a1","#46d8ff"][ri(0,3)],rot:rng()*TAU,vr:rr(-6,6)});}
 }
+var frameErr=0;
 function frame(now){
   var dt=Math.min(.05,(now-last)/1000);last=now;
-  update(dt,now);render(now);
+  try{update(dt,now);}catch(e){if(frameErr<3){frameErr++;console.error("[update]",e);}}
+  try{render(now);}catch(e){if(frameErr<3){frameErr++;console.error("[render]",e);}}
   requestAnimationFrame(frame);
 }
 
@@ -1236,8 +1223,7 @@ cvs.addEventListener("contextmenu",function(e){e.preventDefault();});
 requestAnimationFrame(frame);started=true;
 </script>
 </body>
-</html>
-"""
+</html>"""
 T = [os.path.join(BASE,"index.html"), os.path.join(BASE,"web","index.html"),
      os.path.join(BASE,"dist","MazeGirl","web","index.html")]
 for t in T:
@@ -1252,7 +1238,7 @@ for t in T[1:]:
         if not os.path.isdir(da): os.makedirs(da)
         n=0
         for fn in os.listdir(sa):
-            if fn.lower().endswith((".mp3",".wav",".ogg")):
+            if fn.lower().endswith((".mp3",".wav",".ogg",".m4a")):
                 shutil.copyfile(os.path.join(sa,fn), os.path.join(da,fn)); n+=1
         print("[OK] assets -> %s (%d)" % (da,n))
 print("[OK] non-ascii in source: %d" % len([c for c in HTML if ord(c)>127]))

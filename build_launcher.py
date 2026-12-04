@@ -340,6 +340,6 @@ print("[OK] launcher.py written (%d bytes)" % os.path.getsize(OUT))
 # sanity: re-read and check GRAMMAR survives
 with io.open(OUT, "r", encoding="utf-8") as f:
     text = f.read()
-ns = {}; exec(compile(text, OUT, "exec"), ns)
+ns = {"__file__": OUT}; exec(compile(text, OUT, "exec"), ns)
 print("[OK] grammar in file: %d words" % len(ns["GRAMMAR"]))
 print("     " + " ".join(ns["GRAMMAR"][:8]))

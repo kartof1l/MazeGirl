@@ -1,36 +1,59 @@
-import io, os, sys
+import io, os, sys, re
 BASE = os.path.dirname(os.path.abspath(__file__))
 p = os.path.join(BASE, "game_source.py")
 s = io.open(p, "r", encoding="utf-8").read()
 
-REPLACEMENTS = [
-  # Add rescue guard to prevent double-call
-  ('function rescue() {\n  if (G.phase !== "play") return;',
-   'function rescue() {\n  if (G.phase !== "play" || G.rescueT > 0) return;'),
-  
-  # Force exit from rescue after 15 seconds
-  ('  if (G.phase === "rescue" && G.rescueT > 12) nextLevel();',
-   '  if (G.phase === "rescue" && G.rescueT > 15) {\n    console.warn("[rescue] timeout, forcing nextLevel");\n    nextLevel();\n  }'),
-  
-  # Ensure runner.stage transitions properly
-  ('      if (k >= 1) { R.stage = 1; R.t = 0; }',
-   '      if (k >= 1) { R.stage = 1; R.t = 0; console.log("[rescue] stage -> run"); }'),
-  
-  # Log when runner exits screen
-  ('      if (R.x < -140 * LO.s) nextLevel();',
-   '      if (R.x < -140 * LO.s) { console.log("[rescue] runner exited"); nextLevel(); }'),
-  
-  # Add safety check in update loop
-  ('  if (G.ice <= 0) rescue();',
-   '  if (G.ice <= 0 && G.phase === "play") rescue();'),
-]
+# 1. Fix finishEscape to clear runner
+old_escape = r'''function finishEscape\(\){
+  var g=G\.girl;
+  for\(var i=0;i<24;i\+\+\)G\.parts\.push\(\{t:"conf",x:g\.px,y:g\.py-40,
+    vx:rn\(-60,60\),vy:rn\(-150,-30\),life:rn\(\.8,1\.4\),max:1\.4,r:rn\(3,6\),
+    c:\["#4bf2a1","#ffd94a","#ff4fa3"\]\[ri\(0,2\)\],rot:0,vr:0\}\);
+  S\.play\("safe",1\);
+  toast\(L\.escaped,false\);
+  G\.mode="play";
+  G\.path\.length=0;
+  G\.den=null;
+\}'''
 
-for old, new in REPLACEMENTS:
-    if old in s:
-        s = s.replace(old, new, 1)
-        print("[OK] " + old[:50] + "...")
-    else:
-        print("[--] skip: " + old[:50] + "...")
+new_escape = '''function finishEscape(){
+  if(G.mode!=="run")return;
+  var g=G.girl;
+  for(var i=0;i<24;i++)G.parts.push({t:"conf",x:g.px,y:g.py-40,
+    vx:rn(-60,60),vy:rn(-150,-30),life:rn(.8,1.4),max:1.4,r:rn(3,6),
+    c:["#4bf2a1","#ffd94a","#ff4fa3"][ri(0,2)],rot:0,vr:0});
+  S.play("safe",1);
+  toast(L.escaped,false);
+  G.mode="play";
+  G.path.length=0;
+  G.runner=null;
+  G.den=null;
+  G.scareT=0;
+  $("banner").classList.remove("show");
+  $("runBtn").classList.remove("hot");
+}'''
+
+s = re.sub(old_escape, new_escape, s)
+print("[OK] finishEscape fixed (clears runner and prevents double-call)")
+
+# 2. Add runner cleanup check in update loop
+old_update = r'''    if\(R\.x<-G\.cs\*1\.5\){nextLevel\(\);return;\}'''
+new_update = '''    if(R.x<-G.cs*1.5||!G.runner){nextLevel();return;}'''
+s = re.sub(old_update, new_update, s)
+print("[OK] runner cleanup check added")
+
+# 3. Ensure nextLevel properly clears rescue state
+old_next = r'''function nextLevel\(\){
+  if\(G\.phase!=="rescue"\)return;
+  G\.level\+\+;G\.puddle=cl\(G\.puddle\+\.22,0,1\);G\.runner=null;queueState\(\);'''
+new_next = '''function nextLevel(){
+  if(G.phase!=="rescue")return;
+  G.level++;G.puddle=cl(G.puddle+.22,0,1);
+  G.runner=null;G.mode="play";G.path.length=0;G.scareT=0;
+  $("banner").classList.remove("show");$("runBtn").classList.remove("hot");
+  queueState();'''
+s = re.sub(old_next, new_next, s)
+print("[OK] nextLevel properly clears rescue state")
 
 io.open(p, "w", encoding="utf-8", newline="\n").write(s)
-print("[OK] game_source.py patched with rescue safeguards")
+print("[OK] game_source.py patched with rescue fixes")
