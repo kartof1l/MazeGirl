@@ -1,0 +1,15 @@
+models/
+dist/
+build/
+release/
+web/config.json
+*.spec
+__pycache__/
+*.pyc
+*.log
+*.zip
+maze.lock
+index.old.html
+index.prev.html
+index.html.bak
+index.backup.html
